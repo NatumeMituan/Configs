@@ -105,6 +105,7 @@ abbr -a lai 'eza --group-directories-last --long --all --icons'
 abbr -a li  'eza --group-directories-last --icons'
 abbr -a lt  'eza --group-directories-last --tree'
 abbr -a lat 'eza --group-directories-last --all --tree'
+abbr -a lati 'eza --group-directories-last --all --tree --icons'
 
 # lazygit
 abbr -a lg 'lazygit'
