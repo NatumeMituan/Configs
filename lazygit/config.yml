@@ -1,11 +1,11 @@
 git:
-  pagers:
-    - colorArg: always
-      useConfig: false
-      pager: ${LAZYGIT_PAGER}
+  # https://github.com/jesseduffield/lazygit/blob/master/docs/Custom_DiffRenderers.md#delta
+  diffRenderers:
+    - command: delta --{{colorScheme}} --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
 gui:
   language: en
   nerdFontsVersion: "3"
+
   # https://github.com/catppuccin/lazygit/blob/main/themes/latte/peach.yml
   theme:
     activeBorderColor:
@@ -33,6 +33,5 @@ gui:
       - '#d20f39'
     defaultFgColor:
       - '#4c4f69'
-
-  authorColors:
-    '*': '#7287fd'
+    authorColors:
+      '*': '#7287fd'

@@ -1,1 +1,4 @@
-state.yml
+*
+
+!.gitignore
+!config.yml

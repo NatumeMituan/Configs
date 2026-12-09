@@ -43,6 +43,7 @@ abbr gca 'git add -A; git commit'
 abbr gph 'git push'
 abbr gpl 'git pull'
 abbr gd 'git diff'
+abbr gdc 'git diff --cached'
 abbr gr 'git restore'
 
 # gsudo
