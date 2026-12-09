@@ -16,13 +16,14 @@ abbr e 'nvim'
 abbr b 'bat'
 
 # eza
-abbr l   'eza --group-directories-last'
-abbr ll  'eza --group-directories-last --long'
-abbr la  'eza --group-directories-last --long --all'
-abbr li  'eza --group-directories-last --icons'
-abbr lai 'eza --group-directories-last --long --all --icons'
-abbr lt  'eza --group-directories-last --tree'
-abbr lat 'eza --group-directories-last --all --tree'
+abbr l    'eza --group-directories-last'
+abbr ll   'eza --group-directories-last --long'
+abbr la   'eza --group-directories-last --long --all'
+abbr li   'eza --group-directories-last --icons'
+abbr lai  'eza --group-directories-last --long --all --icons'
+abbr lt   'eza --group-directories-last --tree'
+abbr lat  'eza --group-directories-last --all --tree'
+abbr lati 'eza --group-directories-last --all --tree --icons'
 
 # fzf
 abbr fe 'Get-ChildItem ENV: | fzf'
