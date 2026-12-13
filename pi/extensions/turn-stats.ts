@@ -8,15 +8,15 @@ type ModelDetails = { id: string; provider?: string; effort?: string };
 type SavedModelDetails = Partial<ModelDetails> & { name?: string }; // Legacy summaries saved a display name.
 type TurnSummary = { model?: SavedModelDetails; wallMs?: number; rate?: number };
 type TurnState = {
-	startedAt?: number;
-	firstDeltaAt?: number;
+	turnStartedAt?: number;
+	streamStartedAt?: number;
 	lastModel?: ModelDetails;
 	streamingMs: number;
 	outputTokens: number;
 };
 
-function newTurn(startedAt?: number): TurnState {
-	return { startedAt, streamingMs: 0, outputTokens: 0 };
+function newTurn(turnStartedAt?: number): TurnState {
+	return { turnStartedAt, streamingMs: 0, outputTokens: 0 };
 }
 
 function formatDuration(ms: number): string {
@@ -46,31 +46,27 @@ export default function (pi: ExtensionAPI) {
 	let turn = newTurn();
 
 	pi.on("agent_start", () => {
-		turn.startedAt ??= performance.now();
+		turn.turnStartedAt ??= performance.now();
 	});
 
 	pi.on("message_start", ({ message }) => {
 		if (message.role === "user") turn = newTurn(performance.now());
-		if (message.role === "assistant") turn.firstDeltaAt = undefined;
+		if (message.role === "assistant") turn.streamStartedAt = undefined;
 	});
 
 	pi.on("message_update", ({ assistantMessageEvent: update }) => {
-		if (turn.firstDeltaAt !== undefined) return;
-		if (
-			(update.type === "text_delta" || update.type === "thinking_delta" || update.type === "toolcall_delta") &&
-			update.delta.length > 0
-		) {
-			turn.firstDeltaAt = performance.now();
+		if (update.type === "text_start" || update.type === "thinking_start" || update.type === "toolcall_start") {
+			turn.streamStartedAt ??= performance.now();
 		}
 	});
 
 	pi.on("message_end", ({ message }, ctx) => {
 		if (message.role !== "assistant") return;
-		const firstDeltaAt = turn.firstDeltaAt;
-		turn.firstDeltaAt = undefined;
+		const streamStartedAt = turn.streamStartedAt;
+		turn.streamStartedAt = undefined;
 		if (message.stopReason === "error" || message.stopReason === "aborted") return;
 
-		const endedAt = performance.now();
+		const streamEndedAt = performance.now();
 		const activeModel = ctx.model;
 		const isActiveModel = activeModel?.provider === message.provider && activeModel?.id === message.model;
 		turn.lastModel = {
@@ -79,8 +75,8 @@ export default function (pi: ExtensionAPI) {
 			effort: message.thinkingLevel ?? message.providerThinkingLevel ?? (isActiveModel ? ctx.thinkingLevel : undefined),
 		};
 
-		if (firstDeltaAt === undefined) return;
-		const ms = endedAt - firstDeltaAt;
+		if (streamStartedAt === undefined) return;
+		const ms = streamEndedAt - streamStartedAt;
 		// Pi already includes reported reasoning tokens in output.
 		const tokens = message.usage.output;
 		if (ms <= 0 || !Number.isFinite(tokens) || tokens <= 0) return;
@@ -89,12 +85,13 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	pi.on("agent_settled", ({ aborted }, ctx) => {
-		const { startedAt, lastModel, streamingMs, outputTokens } = turn;
+		const { turnStartedAt, lastModel, streamingMs, outputTokens } = turn;
 		turn = newTurn();
 		if (aborted || !ctx.hasUI || !lastModel) return;
 
 		const rate = streamingMs > 0 ? (1000 * outputTokens) / streamingMs : undefined;
-		const wallMs = startedAt === undefined ? undefined : performance.now() - startedAt;
+		const turnEndedAt = performance.now();
+		const wallMs = turnStartedAt === undefined ? undefined : turnEndedAt - turnStartedAt;
 		pi.appendEntry<TurnSummary>(ENTRY_TYPE, { model: lastModel, wallMs, rate });
 	});
 }
