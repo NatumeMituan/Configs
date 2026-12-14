@@ -35,6 +35,8 @@ prefix("shift+.", "client.tab.move.forward") -- >
 prefix("w", "client.tab.switch", "ctrl+shift+f")
 prefix(",", "client.tab.rename")
 prefix("shift+7", "client.tab.close") -- &
+rex.bind("ctrl+w", "client.close")
+rex.bind("ctrl+shift+t", "session.undo_close")
 
 -- 0 selects the rightmost tab
 for digit = 0, 9 do
