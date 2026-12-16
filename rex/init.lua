@@ -58,8 +58,8 @@ prefix("shift+5", "pane.split.right") -- %
 prefix("shift+'", "pane.split.down") -- "
 prefix("z", "pane.zoom", "ctrl+shift+enter")
 prefix("x", "pane.close", "ctrl+shift+w")
-prefix("o", "pane.focus_next", "ctrl+]")
-prefix("shift+o", "pane.focus_previous", "ctrl+[")
+prefix("o", "pane.focus_next")
+prefix("shift+o", "pane.focus_previous")
 prefix("[", "pane.copy_mode.enter", "ctrl+shift+m")
 
 -- Focus without Ctrl; resize with Ctrl
