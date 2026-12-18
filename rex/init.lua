@@ -1,94 +1,119 @@
 local leader = "ctrl+a"
 local hyper = "ctrl+alt"
 
-local function unbind(action, old_keys)
-    for _, old_key in ipairs(old_keys) do
-        rex.unbind(old_key, action)
-    end
-end
-
-local function prefix(key, action, ...)
-    unbind(action, {...})
-    rex.bind(leader .. ">" .. key, action)
-    rex.bind(leader .. ">ctrl+" .. key, action)
-end
-
-local function chord(key, action, ...)
-    unbind(action, {...})
-    rex.bind(hyper .. "+" .. key, action)
+-- Accept the second key with Ctrl released or still held.
+local function prefix(key, action, args)
+    rex.bind(leader .. ">" .. key, action, args)
+    rex.bind(leader .. ">ctrl+" .. key, action, args)
 end
 
 -- Double-tap the leader to send it to the terminal
-rex.bind(leader .. ">" .. leader, "pane.send_key", {
-    key = leader
-})
+rex.bind(leader .. ">" .. leader, "pane.send_key", { key = leader })
 
--- Sessions and tabs
-prefix("s", "session.switch", "ctrl+k")
-prefix("shift+n", "session.new", "ctrl+shift+n")
+-- Sessions
+prefix("s", "session.switch")
+prefix("shift+n", "session.new")
 prefix("shift+4", "session.rename") -- $
-prefix("c", "client.tab.new", "ctrl+shift+t")
-prefix("n", "client.tab.next", "ctrl+tab", "ctrl+shift+]")
-prefix("p", "client.tab.previous", "ctrl+shift+tab", "ctrl+shift+[")
-prefix("shift+,", "client.tab.move.backward") -- <
-prefix("shift+.", "client.tab.move.forward") -- >
-prefix("w", "client.tab.switch", "ctrl+shift+f")
+
+-- Tabs
+prefix("c", "client.tab.new")
 prefix(",", "client.tab.rename")
 prefix("shift+7", "client.tab.close") -- &
-rex.bind("ctrl+w", "client.close")
-rex.bind("ctrl+shift+t", "session.undo_close")
+
+prefix("p", "client.tab.previous")
+prefix("n", "client.tab.next")
+prefix("shift+,", "client.tab.move.backward") -- <
+prefix("shift+.", "client.tab.move.forward")  -- >
 
 -- 0 selects the rightmost tab
 for digit = 0, 9 do
-    if digit ~= 0 then
-        rex.unbind("ctrl+shift+" .. digit, "client.tab.goto")
-    end
-    local args = {
-        index = digit == 0 and -1 or digit
-    }
-    rex.bind(leader .. ">" .. digit, "client.tab.goto", args)
-    rex.bind(leader .. ">ctrl+" .. digit, "client.tab.goto", args)
+    prefix(digit, "client.tab.goto", { index = digit == 0 and -1 or digit })
 end
 
--- Panes
-prefix("\\", "pane.split.right", "ctrl+d")
-prefix("=", "pane.split.down", "ctrl+shift+d")
-prefix("-", "pane.split.down")
+-- Pane splits
+prefix("\\", "pane.split.right")
 prefix("shift+5", "pane.split.right") -- %
-prefix("shift+'", "pane.split.down") -- "
-prefix("z", "pane.zoom", "ctrl+shift+enter")
-prefix("x", "pane.close", "ctrl+shift+w")
+prefix("=", "pane.split.down")
+prefix("-", "pane.split.down")
+prefix("shift+'", "pane.split.down")  -- "
+
+-- Pane controls
+prefix("z", "pane.zoom")
+prefix("x", "pane.close")
+prefix("[", "pane.copy_mode.enter")
 prefix("o", "pane.focus_next")
 prefix("shift+o", "pane.focus_previous")
-prefix("[", "pane.copy_mode.enter", "ctrl+shift+m")
 
--- Focus without Ctrl; resize with Ctrl
-for key, direction in pairs({
-    left = "left",
-    h = "left",
-    down = "down",
-    j = "down",
-    up = "up",
-    k = "up",
-    right = "right",
-    l = "right"
-}) do
-    rex.bind(leader .. ">" .. key, "pane.focus." .. direction)
-    rex.bind(leader .. ">ctrl+" .. key, "pane.resize", {
-        direction = direction
-    })
+-- Focus without Ctrl, resize with Ctrl
+local directions = { h = "left", j = "down", k = "up", l = "right" }
+for vim_key, direction in pairs(directions) do
+    for _, key in ipairs({ direction, vim_key }) do
+        rex.bind(leader .. ">" .. key, "pane.focus." .. direction)
+        rex.bind(leader .. ">ctrl+" .. key, "pane.resize", { direction = direction })
+    end
 end
 
--- Rex controls
+-- Navigation and configuration
+prefix("w", "pane.go_to")
 prefix("r", "client.config.reload")
-chord("pageup", "client.scroll.page_up", "ctrl+pageup", "shift+pageup")
-chord("pagedown", "client.scroll.page_down", "ctrl+pagedown", "shift+pagedown")
-chord("home", "client.scroll.top", "ctrl+home")
-chord("end", "client.scroll.bottom", "ctrl+end")
-chord("p", "pane.go_to", "ctrl+p")
-chord("shift+p", "client.palette.toggle", "ctrl+shift+p")
-chord("f", "client.find.open", "ctrl+f")
-chord("g", "client.favorite.goto", "ctrl+g")
-chord("n", "client.window.new", "ctrl+n")
-chord("q", "client.quick_terminal.toggle")
-chord("/", "client.sidebar.toggle", "ctrl+/")
+
+-- Desktop apps load their bundled server's config, even for remote sessions.
+local function desktop_os()
+    if package.config:sub(1, 1) == "\\" then
+        return "Windows"
+    end
+
+    local uname = rex.exec({ "uname", "-s" })
+    return uname and uname.stdout:match("%S+")
+end
+
+local platform = desktop_os()
+
+if platform == "Windows" then
+    local function bind_hyper(key, action)
+        rex.bind(hyper .. "+" .. key, action)
+    end
+
+    local function move_to_hyper(key, action, old_key)
+        rex.unbind("ctrl+" .. (old_key or key), action)
+        bind_hyper(key, action)
+    end
+
+    -- Sessions and windows
+    move_to_hyper("k", "session.switch")
+    move_to_hyper("n", "session.new", "shift+n")
+    move_to_hyper("shift+n", "client.window.new", "n")
+    bind_hyper("w", "client.close")
+    bind_hyper("shift+w", "client.window.close")
+
+    -- Tabs
+    move_to_hyper("t", "client.tab.new", "shift+t")
+    bind_hyper("shift+t", "session.undo_close")
+    rex.unbind("ctrl+shift+f", "client.tab.switch")
+
+    -- Panes and copy mode
+    move_to_hyper("d", "pane.split.right")
+    move_to_hyper("shift+d", "pane.split.down")
+    bind_hyper("enter", "pane.split.auto")
+    move_to_hyper("shift+enter", "pane.zoom")
+    move_to_hyper("shift+c", "pane.copy_mode.enter", "shift+m")
+
+    -- Navigation and search
+    move_to_hyper("p", "pane.go_to")
+    move_to_hyper("shift+p", "client.palette.toggle")
+    move_to_hyper("f", "client.find.open")
+    move_to_hyper("g", "client.favorite.goto")
+
+    -- Scrolling
+    move_to_hyper("pageup", "client.scroll.page_up")
+    move_to_hyper("pagedown", "client.scroll.page_down")
+    move_to_hyper("home", "client.scroll.top")
+    move_to_hyper("end", "client.scroll.bottom")
+
+    -- Interface
+    move_to_hyper("/", "client.sidebar.toggle")
+    bind_hyper("q", "client.quick_terminal.toggle")
+
+elseif platform == "Darwin" then
+    rex.bind("alt+q", "client.quick_terminal.toggle")
+end
