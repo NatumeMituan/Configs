@@ -44,7 +44,18 @@
                                     "modifiers": { "optional": ["any"] }
                                 },
                                 "to": [{ "key_code": "left_option" }],
-                                "type": "basic"
+                                "type": "basic",
+                                "to_if_other_key_pressed": [
+                                    {
+                                        "other_keys": [
+                                            {
+                                                "key_code": "tab",
+                                                "modifiers": { "optional": ["left_option", "shift", "caps_lock"] }
+                                            }
+                                        ],
+                                        "to": [{ "key_code": "left_command" }]
+                                    }
+                                ]
                             },
                             {
                                 "conditions": [
@@ -63,7 +74,18 @@
                                     "modifiers": { "optional": ["any"] }
                                 },
                                 "to": [{ "key_code": "left_command" }],
-                                "type": "basic"
+                                "type": "basic",
+                                "to_if_other_key_pressed": [
+                                    {
+                                        "other_keys": [
+                                            {
+                                                "key_code": "tab",
+                                                "modifiers": { "optional": ["left_command", "shift", "caps_lock"] }
+                                            }
+                                        ],
+                                        "to": [{ "key_code": "left_option" }]
+                                    }
+                                ]
                             },
                             {
                                 "conditions": [
@@ -252,6 +274,49 @@
                                 },
                                 "to": [{ "key_code": "end" }],
                                 "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "Swap left Command+Tab and left Option+Tab for AltTab and the macOS app switcher",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "left_command",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "key_code": "left_command" }],
+                                "type": "basic",
+                                "to_if_other_key_pressed": [
+                                    {
+                                        "other_keys": [
+                                            {
+                                                "key_code": "tab",
+                                                "modifiers": { "optional": ["left_command", "shift", "caps_lock"] }
+                                            }
+                                        ],
+                                        "to": [{ "key_code": "left_option" }]
+                                    }
+                                ]
+                            },
+                            {
+                                "from": {
+                                    "key_code": "left_option",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "key_code": "left_option" }],
+                                "type": "basic",
+                                "to_if_other_key_pressed": [
+                                    {
+                                        "other_keys": [
+                                            {
+                                                "key_code": "tab",
+                                                "modifiers": { "optional": ["left_option", "shift", "caps_lock"] }
+                                            }
+                                        ],
+                                        "to": [{ "key_code": "left_command" }]
+                                    }
+                                ]
                             }
                         ]
                     }
