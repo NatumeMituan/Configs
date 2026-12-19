@@ -54,6 +54,8 @@ for vim_key, direction in pairs(directions) do
 end
 
 -- Navigation and configuration
+prefix("b", "client.navigate.back")
+prefix("f", "client.navigate.forward")
 prefix("w", "pane.go_to")
 prefix("r", "client.config.reload")
 
@@ -74,44 +76,54 @@ if platform == "Windows" then
         rex.bind(hyper .. "+" .. key, action)
     end
 
-    local function move_to_hyper(key, action, old_key)
-        rex.unbind("ctrl+" .. (old_key or key), action)
-        bind_hyper(key, action)
-    end
+    -- Let terminal editors handle Ctrl navigation.
+    rex.unbind("ctrl+pageup", "client.scroll.page_up")
+    rex.unbind("ctrl+pagedown", "client.scroll.page_down")
+    rex.unbind("ctrl+home", "client.scroll.top")
+    rex.unbind("ctrl+end", "client.scroll.bottom")
 
+    -- Mirror macOS Command with Hyper, retaining compatible Windows defaults.
     -- Sessions and windows
-    move_to_hyper("k", "session.switch")
-    move_to_hyper("n", "session.new", "shift+n")
-    move_to_hyper("shift+n", "client.window.new", "n")
+    bind_hyper("k", "session.switch")
+    bind_hyper("n", "session.new")
+    bind_hyper("shift+n", "client.window.new")
     bind_hyper("w", "client.close")
     bind_hyper("shift+w", "client.window.close")
 
     -- Tabs
-    move_to_hyper("t", "client.tab.new", "shift+t")
+    bind_hyper("t", "client.tab.new")
     bind_hyper("shift+t", "session.undo_close")
-    rex.unbind("ctrl+shift+f", "client.tab.switch")
+
+    -- Like Command+9 on macOS, Hyper+9 selects the last tab.
+    for digit = 1, 9 do
+        rex.bind(hyper .. "+" .. digit, "client.tab.goto", {
+            index = digit == 9 and -1 or digit,
+        })
+    end
 
     -- Panes and copy mode
-    move_to_hyper("d", "pane.split.right")
-    move_to_hyper("shift+d", "pane.split.down")
+    bind_hyper("d", "pane.split.right")
+    bind_hyper("shift+d", "pane.split.down")
     bind_hyper("enter", "pane.split.auto")
-    move_to_hyper("shift+enter", "pane.zoom")
-    move_to_hyper("shift+c", "pane.copy_mode.enter", "shift+m")
+    bind_hyper("shift+enter", "pane.zoom")
+    bind_hyper("shift+c", "pane.copy_mode.enter")
 
     -- Navigation and search
-    move_to_hyper("p", "pane.go_to")
-    move_to_hyper("shift+p", "client.palette.toggle")
-    move_to_hyper("f", "client.find.open")
-    move_to_hyper("g", "client.favorite.goto")
+    rex.bind("alt+win+[", "client.navigate.back")
+    rex.bind("alt+win+]", "client.navigate.forward")
+    bind_hyper("p", "pane.go_to")
+    bind_hyper("shift+p", "client.palette.toggle")
+    bind_hyper("f", "client.find.open")
+    bind_hyper("g", "client.favorite.goto")
 
     -- Scrolling
-    move_to_hyper("pageup", "client.scroll.page_up")
-    move_to_hyper("pagedown", "client.scroll.page_down")
-    move_to_hyper("home", "client.scroll.top")
-    move_to_hyper("end", "client.scroll.bottom")
+    bind_hyper("pageup", "client.scroll.page_up")
+    bind_hyper("pagedown", "client.scroll.page_down")
+    bind_hyper("home", "client.scroll.top")
+    bind_hyper("end", "client.scroll.bottom")
 
     -- Interface
-    move_to_hyper("/", "client.sidebar.toggle")
+    bind_hyper("/", "client.sidebar.toggle")
     bind_hyper("q", "client.quick_terminal.toggle")
 
 elseif platform == "Darwin" then
