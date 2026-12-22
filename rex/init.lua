@@ -79,8 +79,6 @@ if platform == "Windows" then
     -- Let terminal editors handle Ctrl navigation.
     rex.unbind("ctrl+pageup", "client.scroll.page_up")
     rex.unbind("ctrl+pagedown", "client.scroll.page_down")
-    rex.unbind("ctrl+home", "client.scroll.top")
-    rex.unbind("ctrl+end", "client.scroll.bottom")
 
     -- Mirror macOS Command with Hyper, retaining compatible Windows defaults.
     -- Sessions and windows
