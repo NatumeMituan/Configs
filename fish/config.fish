@@ -1,30 +1,57 @@
 set -l os (uname)
-# homebrew: https://github.com/Homebrew/brew
 
+fish_add_path -g ~/.local/bin
+
+# homebrew: https://github.com/Homebrew/brew
 string match -q "Darwin" $os;
     and eval "$(/opt/homebrew/bin/brew shellenv)";
     or  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 
-# `setenv` is to some extend equivalent to `set -gx`, check by `type setenv`
-
-setenv XDG_CONFIG_HOME "$HOME/.config"
+set -g fish_greeting
+set -g fish_key_bindings fish_vi_key_bindings
+set -gx XDG_CONFIG_HOME ~/.config
 
 # address the issue that fish sets wrong colors in ssh/wsl
 # see: set_color --help
-setenv fish_term24bit 1
+set -gx fish_term24bit 1
+
+# nvim: https://github.com/neovim/neovim
+if type -q nvim
+    set -gx VISUAL nvim
+    set -gx EDITOR nvim
+else
+    set -gx VISUAL vim
+    set -gx EDITOR vim
+end
+
+abbr -a fc "$EDITOR ~/.config/fish/config.fish"
+abbr -a fr 'source ~/.config/fish/config.fish'
+
+abbr -a tk 'take'
+abbr -a rm-rf 'rm -rf'
+abbr -a --position anywhere @p ~/playground
+abbr -a --position anywhere @r ~/repos
+abbr -a --position anywhere @c ~/repos/Configs
+abbr -a --position anywhere @f ~/repos/Configs/fish
+abbr -a --position anywhere -- H '--help'
+abbr -a --position anywhere -- V '--version'
+abbr -a --position anywhere L '| less'
+abbr -a --position anywhere F '| fzf'
+string match -q "Darwin" $os;
+    and abbr -a --position anywhere C '| pbcopy'
+    or  abbr -a --position anywhere C '| xclip -selection clipboard'
+
 
 # less
-setenv LESS '-sRiM -Dd+b$Du+y$ --incsearch --use-color'
-
-fish_add_path "$HOME/.local/bin"
+set -gx LESS '-sRiM -Dd+b$Du+y$ --incsearch --use-color'
 
 if type -q bat
-    setenv BAT_THEME 'Catppuccin Latte'
+    set -gx BAT_THEME 'Catppuccin Latte'
     abbr -a b 'bat'
 end
 
 # https://github.com/catppuccin/fzf?tab=readme-ov-file#usage
-setenv FZF_DEFAULT_OPTS "\
+set -gx FZF_DEFAULT_OPTS "\
 --color=bg+:#CCD0DA,bg:#EFF1F5,spinner:#DC8A78,hl:#D20F39 \
 --color=fg:#4C4F69,header:#D20F39,info:#8839EF,pointer:#DC8A78 \
 --color=marker:#7287FD,fg+:#4C4F69,prompt:#8839EF,hl+:#D20F39 \
@@ -36,7 +63,7 @@ if type -q fzf
     # https://github.com/junegunn/fzf?tab=readme-ov-file#key-bindings-for-command-line
     # - preview with no decoration but number, and color
     # - <C-/> to cycle through how preview windows is displayed
-    setenv FZF_CTRL_T_OPTS "
+    set -gx FZF_CTRL_T_OPTS "
       --walker-skip .git,node_modules,target
       --preview 'bat -n --color=always {}'
       --bind 'ctrl-/:change-preview-window(down|hidden|)'"
@@ -44,31 +71,19 @@ if type -q fzf
     string match -q "Darwin" $os;
         and set -l clipboard_cmd "pbcopy";
         or  set -l clipboard_cmd "xclip -selection clipboard"
-    setenv FZF_CTRL_R_OPTS "
+    set -gx FZF_CTRL_R_OPTS "
       --with-nth 1,3.. 
       --bind 'alt-t:change-with-nth(2..|3..|1,3..)'
       --bind 'ctrl-y:execute-silent(echo -n {3..} | $clipboard_cmd)+abort'
       --color header:italic
       --header 'Press CTRL-Y to copy command into clipboard'"
 
-    setenv FZF_ALT_C_OPTS "
+    set -gx FZF_ALT_C_OPTS "
       --walker-skip .git,node_modules,target
       --preview 'eza --tree --all --level=2 --color=always --icons {}'"
 
     fzf --fish | source
 end
-
-# nvim: https://github.com/neovim/neovim
-if type -q nvim
-    setenv VISUAL nvim
-    setenv EDITOR nvim
-end
-
-set -g fish_greeting
-set -g fish_key_bindings fish_vi_key_bindings
-
-abbr -a tk 'take'
-abbr -a rm-rf 'rm -rf'
 
 abbr -a g git
 abbr -a ga 'git add'
@@ -120,7 +135,7 @@ if type -q zoxide
 
     # https://github.com/ajeetdsouza/zoxide?tab=readme-ov-file#environment-variables
     # options to pass to fzf; {2} in preview to skip the frecency score ({1})
-    setenv _ZO_FZF_OPTS "
+    set -gx _ZO_FZF_OPTS "
       --walker-skip .git,node_modules,target
       --preview 'eza --tree --all --level=2 --color=always --icons {2}'
       $FZF_DEFAULT_OPTS"
