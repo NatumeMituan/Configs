@@ -19,11 +19,13 @@ set -gx fish_term24bit 1
 if type -q nvim
     set -gx VISUAL nvim
     set -gx EDITOR nvim
+abbr -a nd 'nvim -d'
 else
     set -gx VISUAL vim
     set -gx EDITOR vim
 end
 
+abbr -a e $EDITOR
 abbr -a fc "$EDITOR ~/.config/fish/config.fish"
 abbr -a fr 'source ~/.config/fish/config.fish'
 
@@ -31,8 +33,8 @@ abbr -a tk 'take'
 abbr -a rm-rf 'rm -rf'
 abbr -a --position anywhere @p ~/playground
 abbr -a --position anywhere @r ~/repos
-abbr -a --position anywhere @c ~/repos/Configs
-abbr -a --position anywhere @f ~/repos/Configs/fish
+abbr -a --position anywhere @c ~/repos/configs
+abbr -a --position anywhere @f ~/repos/configs/fish
 abbr -a --position anywhere -- H '--help'
 abbr -a --position anywhere -- V '--version'
 abbr -a --position anywhere L '| less'
@@ -104,9 +106,6 @@ abbr -a gpl 'git pull'
 abbr -a gr 'git restore'
 abbr -a gs 'git status'
 abbr -a gsw 'git switch'
-
-abbr -a e nvim
-abbr -a nd 'nvim -d'
 
 # Current date in UTC and ISO 8601 format
 abbr -a now 'date -u +%Y-%m-%dT%H:%M:%SZ'
