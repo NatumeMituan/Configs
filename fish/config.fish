@@ -31,10 +31,10 @@ abbr -a fr 'source ~/.config/fish/config.fish'
 
 abbr -a tk 'take'
 abbr -a rm-rf 'rm -rf'
-abbr -a --position anywhere @p ~/playground
-abbr -a --position anywhere @r ~/repos
-abbr -a --position anywhere @c ~/repos/configs
-abbr -a --position anywhere @f ~/repos/configs/fish
+abbr -a --position anywhere @p '~/playground'
+abbr -a --position anywhere @r '~/repos'
+abbr -a --position anywhere @c '~/repos/configs'
+abbr -a --position anywhere @f '~/repos/configs/fish'
 abbr -a --position anywhere -- H '--help'
 abbr -a --position anywhere -- V '--version'
 abbr -a --position anywhere L '| less'
