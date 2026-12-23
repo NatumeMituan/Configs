@@ -10,6 +10,7 @@ conf.d/rustup.fish
 # Fisher plugin manager & plugins
 completions/
 conf.d/_tide_init.fish
+fisher_records
 functions/_tide_*
 functions/fish_prompt.fish
 functions/fish_mode_prompt.fish
