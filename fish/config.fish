@@ -140,6 +140,8 @@ if type -q zoxide
       $FZF_DEFAULT_OPTS"
 end
 
+# starship
+starship init fish | source
 
 if status is-interactive
     # Commands to run in interactive sessions can go here
